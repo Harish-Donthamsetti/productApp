@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title>Product App</title>
+    <script src="js/jquery-v4.0.0.js"></script>
+	<script>
+		function showProducts() {
+			$("#products").empty();
+			$.getJSON("/api/product", function (products) {
+				$.each(products, function (key, val) {
+					var str = val.id + "-" + val.name + "-" + val.category + "-Rs" + val.price;
+					$('<LI/>', { text: str }).appendTo($("#products"));
+				});
+			});
+		}
+		function saveProduct() {
+			var pid = $("#txtId").val();
+			var pname = $("#txtName").val();
+			var cat = $("#lstCategory").val();
+			var price = $("#txtPrice").val();
+			var product = { "id": pid, "name": pname, "category": category, "price": price };
+			$.ajax({
+				type: "POST",
+				url: "/api/product",
+				contentType: "application/json; charset=utf-8",
+				data: JSON.stringify(product),
+				success: function () {
+					alert("Product saved successfully");
+					showProducts();
+				},
+				error: function (err) {
+					console.log(err);
+					alert(err.statusText);
+				}
+			});
+		}
+		function getProductById() {
+			var pid = $("#txtId").val();
+			$.getJSON("/api/product/" + pid)
+				.done(function(product, textStatus, jqXHR){
+				$("#txtId").val(product.id);
+				$("#txtName").val(product.name);
+				$("#lstCategory").val(product.category);
+				$("#txtPrice").val(product.price);
+				}).fail(function (jqXHR, textStatus, errorThrown) {
+					alert(jqXHR.responseJSON.errorMsg);
+				});
+		}
+	</script>
+</head>
+<body onload="showProducts()">
+	<h3>List of Products</h3>
+	<form id="prodForm">
+		<label for="txtId">Product Id: </label>
+		<input type="text" id="txtId" name="txtId" />
+		<input type="button" value="Search" onclick="getProductById()" /><br />
+		<label for="txtName">Product Name: </label>
+		<input type="text" id="txtName" name="txtName" /> <br />
+		<label for="lstCategory">Product Category: </label>
+		<select id="lstCategory">
+			<option value="Software">Software</option>
+			<option value="Hardware">Hardware</option>
+		</select> <br />
+		<label for="txtPrice">Product Price: </label>
+		<input type="text" id="txtPrice" name="txtPrice" /> <br />
+		<input type="button" value="Save" onclick="saveProduct()" />
+	</form>
+	<ul id="products"></ul>
+</body>
+</html>
